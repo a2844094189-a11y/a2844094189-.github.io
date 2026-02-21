@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>六爻占卜</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #1a1a1a;
+            --bg-card: #252525;
+            --primary: #c41e3a;
+            --primary-dark: #8b1528;
+            --gold: #b8860b;
+            --gold-light: #d4a84b;
+            --text: #f5f5dc;
+            --text-muted: #a09a8a;
+            --border: #4a6741;
+            --yin: #e8e8e8;
+            --yang: #c41e3a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Serif SC', serif;
+            background: var(--bg-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background-image: 
+                radial-gradient(ellipse at center, #2a2a2a 0%, #1a1a1a 70%),
+                url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5L35 15L30 25L25 15Z' fill='%234a6741' fill-opacity='0.03'/%3E%3C/svg%3E");
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: var(--gold);
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: 0.5em;
+            text-shadow: 0 0 20px rgba(184, 134, 11, 0.3);
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 40px;
+            letter-spacing: 0.2em;
+        }
+
+        .divination-box {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 25px 15px;
+            margin-bottom: 25px;
+            position: relative;
+            box-shadow: 
+                0 10px 40px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+
+        .divination-box::before,
+        .divination-box::after {
+            content: '';
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border: 2px solid var(--gold);
+        }
+
+        .divination-box::before {
+            top: -2px;
+            left: -2px;
+            border-right: none;
+            border-bottom: none;
+            border-radius: 8px 0 0 0;
+        }
+
+        .divination-box::after {
+            bottom: -2px;
+            right: -2px;
+            border-left: none;
+            border-top: none;
+            border-radius: 0 0 8px 0;
+        }
+
+        .yao-list {
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 12px;
+            min-height: 300px;
+            justify-content: center;
+        }
+
+        .yao-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.4s ease;
+        }
+
+        .yao-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .yao-label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            width: 35px;
+        }
+
+        .yao-symbol {
+            font-size: 2.2rem;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(196, 30, 58, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(196, 30, 58, 0.3);
+        }
+
+        .yao-symbol.yin {
+            background: rgba(232, 232, 232, 0.1);
+            border-color: rgba(232, 232, 232, 0.3);
+        }
+
+        .yao-symbol.changing {
+            animation: pulse 1.5s ease-in-out infinite;
+            box-shadow: 0 0 15px rgba(184, 134, 11, 0.5);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .yao-result {
+            color: var(--gold-light);
+            font-size: 0.8rem;
+            width: 80px;
+            text-align: left;
+        }
+
+        .placeholder {
+            color: var(--text-muted);
+            font-size: 1rem;
+            letter-spacing: 0.3em;
+            opacity: 0.5;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--text);
+            border: none;
+            padding: 15px 50px;
+            font-size: 1.1rem;
+            font-family: 'Noto Serif SC', serif;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 
+                0 4px 15px rgba(196, 30, 58, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 6px 25px rgba(196, 30, 58, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn.coin-animating {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-5deg); }
+            75% { transform: rotate(5deg); }
+        }
+
+        .status {
+            color: var(--text-muted);
+            margin-top: 20px;
+            font-size: 0.9rem;
+            letter-spacing: 0.1em;
+        }
+
+        .result-info {
+            margin-top: 25px;
+            padding: 15px;
+            background: rgba(184, 134, 11, 0.1);
+            border: 1px solid rgba(184, 134, 11, 0.3);
+            border-radius: 8px;
+            color: var(--gold-light);
+            font-size: 0.9rem;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.4s ease;
+        }
+
+        .result-info.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .result-info .title {
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .result-info .change-list {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        .coin-display {
+            display: none;
+            font-size: 3rem;
+            margin-bottom: 20px;
+            animation: flip 0.6s ease-out;
+        }
+
+        @keyframes flip {
+            0% { transform: rotateY(0deg); opacity: 0; }
+            50% { transform: rotateY(180deg); opacity: 1; }
+            100% { transform: rotateY(360deg); opacity: 1; }
+        }
+
+        .coin-display.show {
+            display: block;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-box {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 40px 30px;
+            box-shadow: 
+                0 10px 40px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            position: relative;
+        }
+
+        .login-box::before,
+        .login-box::after {
+            content: '';
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border: 2px solid var(--gold);
+        }
+
+        .login-box::before {
+            top: -2px;
+            left: -2px;
+            border-right: none;
+            border-bottom: none;
+            border-radius: 8px 0 0 0;
+        }
+
+        .login-box::after {
+            bottom: -2px;
+            right: -2px;
+            border-left: none;
+            border-top: none;
+            border-radius: 0 0 8px 0;
+        }
+
+        .login-title {
+            color: var(--gold);
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            text-align: left;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text);
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 10px rgba(184, 134, 11, 0.2);
+        }
+
+        .form-group input::placeholder {
+            color: var(--text-muted);
+            opacity: 0.5;
+        }
+
+        .login-btn {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .register-link {
+            display: block;
+            text-align: center;
+            margin-top: 15px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .register-link:hover {
+            color: var(--gold);
+        }
+
+        .error-msg {
+            color: var(--primary);
+            font-size: 0.85rem;
+            margin-top: 15px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .error-msg.show {
+            opacity: 1;
+        }
+
+        .logout-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 8px;
+            transition: all 0.3s ease;
+            opacity: 0.6;
+            z-index: 100;
+        }
+
+        .logout-btn:hover {
+            color: var(--primary);
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        .main-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 480px;
+        }
+
+        .history-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .history-title {
+            color: var(--gold);
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            letter-spacing: 0.2em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .history-item {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .history-item:hover {
+            border-color: var(--gold);
+            background: rgba(184, 134, 11, 0.1);
+        }
+
+        .history-index {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            min-width: 50px;
+        }
+
+        .history-symbols {
+            display: flex;
+            gap: 4px;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .history-symbols span {
+            font-size: 1rem;
+        }
+
+        .history-date {
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            min-width: 60px;
+            text-align: right;
+        }
+
+        .history-empty {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            opacity: 0.5;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .clear-history-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            cursor: pointer;
+            margin-left: 10px;
+            opacity: 0.6;
+            transition: all 0.3s ease;
+            vertical-align: middle;
+        }
+
+        .clear-history-btn:hover {
+            color: var(--primary);
+            opacity: 1;
+        }
+
+        .points-display {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--gold);
+            border-radius: 8px;
+            padding: 10px 14px;
+            color: var(--gold-light);
+            font-size: 0.85rem;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .points-display span {
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        .points-display .redeem-row {
+            display: flex;
+            gap: 6px;
+        }
+
+        .points-display .redeem-row input {
+            width: 60px;
+            padding: 4px 8px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--text);
+            font-size: 0.8rem;
+            text-align: center;
+        }
+
+        .points-display .redeem-row input:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+
+        .points-display .redeem-row .btn {
+            padding: 4px 10px;
+            font-size: 0.75rem;
+        }
+
+        .no-points-msg {
+            color: var(--primary);
+            font-size: 0.85rem;
+            margin-top: 15px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .no-points-msg.show {
+            opacity: 1;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container" id="loginPage">
+        <div class="login-container">
+            <div class="login-box">
+                <h2 class="login-title">六爻占卜</h2>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="username">账户</label>
+                        <input type="text" id="username" placeholder="请输入账户" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">密码</label>
+                        <input type="password" id="password" placeholder="请输入密码" required>
+                    </div>
+                    <button type="submit" class="btn login-btn">登 入</button>
+                    <p class="error-msg" id="errorMsg">账户或密码错误</p>
+                </form>
+                <span class="register-link" id="goToRegister">注册新账户</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="container hidden" id="registerPage">
+        <div class="login-container">
+            <div class="login-box">
+                <h2 class="login-title">注册账户</h2>
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label for="regUsername">账户</label>
+                        <input type="text" id="regUsername" placeholder="请输入账户" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regPassword">密码</label>
+                        <input type="password" id="regPassword" placeholder="请输入密码" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regPassword2">确认密码</label>
+                        <input type="password" id="regPassword2" placeholder="请再次输入密码" required>
+                    </div>
+                    <button type="submit" class="btn login-btn">注 册</button>
+                    <p class="error-msg" id="regErrorMsg"></p>
+                </form>
+                <span class="register-link" id="goToLogin">已有账户？登录</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="container hidden" id="mainPage">
+        <div class="main-wrapper">
+            <button class="logout-btn" id="logoutBtn" title="退出登录">⏻</button>
+            <div class="points-display">
+                <div>积分：<span id="pointsValue">0</span></div>
+                <div class="redeem-row">
+                    <input type="text" id="redeemCodeTop" placeholder="兑换码" maxlength="4">
+                    <button type="button" class="btn" id="redeemBtnTop">兑换</button>
+                </div>
+            </div>
+            <h1>六爻</h1>
+        <p class="subtitle">心诚则灵  心静则明</p>
+
+        <div class="divination-box">
+            <div class="coin-display" id="coinDisplay"></div>
+            <div class="yao-list" id="yaoList">
+                <p class="placeholder">点击抛掷开始摇卦</p>
+            </div>
+        </div>
+
+        <button class="btn" id="throwBtn">抛 掷</button>
+
+        <p class="status" id="status">准备摇卦</p>
+
+        <div class="result-info" id="resultInfo">
+            <div class="title">摇卦完成</div>
+            <div class="change-list" id="changeList"></div>
+        </div>
+
+        <div class="history-section">
+            <h3 class="history-title">
+                历史记录
+                <button class="clear-history-btn" id="clearHistoryBtn" title="清空历史">🗑</button>
+            </h3>
+            <div class="history-list" id="historyList">
+                <p class="history-empty">暂无记录</p>
+            </div>
+        </div>
+
+
+        </div>
+    </div>
+
+    <script>
+        const yaoNames = ['初爻', '二爻', '三爻', '四爻', '五爻', '上爻'];
+        const yaoSymbols = {
+            'shao-yang': { symbol: '⚋', name: '少阳', yin: false, changing: false },
+            'shao-yin': { symbol: '⚊', name: '少阴', yin: true, changing: false },
+            'lao-yang': { symbol: '⚌', name: '老阳', yin: false, changing: true },
+            'lao-yin': { symbol: '⚎', name: '老阴', yin: true, changing: true }
+        };
+
+        let results = [];
+        let isAnimating = false;
+        let points = 0;
+
+        function initPoints() {
+            const currentUser = localStorage.getItem('currentUser') || 'default';
+            let storedPoints = localStorage.getItem('yaoPoints_' + currentUser);
+            if (!storedPoints) {
+                points = 100;
+                localStorage.setItem('yaoPoints_' + currentUser, points);
+            } else {
+                points = parseInt(storedPoints);
+            }
+            updatePointsDisplay();
+        }
+
+        function updatePointsDisplay() {
+            document.getElementById('pointsValue').textContent = points;
+        }
+
+        function deductPoints() {
+            const currentUser = localStorage.getItem('currentUser') || 'default';
+            points -= 10;
+            localStorage.setItem('yaoPoints_' + currentUser, points);
+            updatePointsDisplay();
+        }
+
+        const throwBtn = document.getElementById('throwBtn');
+        const yaoList = document.getElementById('yaoList');
+        const status = document.getElementById('status');
+        const coinDisplay = document.getElementById('coinDisplay');
+        const resultInfo = document.getElementById('resultInfo');
+        const changeList = document.getElementById('changeList');
+
+        function throwCoin() {
+            const heads = Math.random() < 0.5;
+            return heads;
+        }
+
+        function getYaoResult() {
+            const coin1 = throwCoin();
+            const coin2 = throwCoin();
+            const coin3 = throwCoin();
+
+            const headsCount = [coin1, coin2, coin3].filter(c => c).length;
+
+            if (headsCount === 3) return 'lao-yang';
+            if (headsCount === 0) return 'lao-yin';
+            if (headsCount === 2) return 'shao-yang';
+            return 'shao-yin';
+        }
+
+        function showCoinAnimation() {
+            const symbols = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+            coinDisplay.textContent = symbols[Math.floor(Math.random() * 6)];
+            coinDisplay.classList.add('show');
+            throwBtn.classList.add('coin-animating');
+
+            setTimeout(() => {
+                coinDisplay.classList.remove('show');
+                throwBtn.classList.remove('coin-animating');
+            }, 600);
+        }
+
+        function renderYao(index, resultKey) {
+            const result = yaoSymbols[resultKey];
+            const yaoDiv = document.createElement('div');
+            yaoDiv.className = 'yao-item';
+            yaoDiv.innerHTML = `
+                <span class="yao-label">${yaoNames[index]}</span>
+                <span class="yao-symbol ${result.yin ? 'yin' : ''} ${result.changing ? 'changing' : ''}">${result.symbol}</span>
+                <span class="yao-result">${result.name}</span>
+            `;
+
+            const placeholder = yaoList.querySelector('.placeholder');
+            if (placeholder) placeholder.remove();
+
+            yaoList.appendChild(yaoDiv);
+
+            setTimeout(() => {
+                yaoDiv.classList.add('visible');
+            }, 50);
+        }
+
+        function throwHandler() {
+            if (isAnimating) return;
+            if (results.length >= 6) {
+                resetDivination();
+                return;
+            }
+
+            if (points < 10) {
+                alert('积分不足！完整摇卦需要10积分');
+                return;
+            }
+
+            isAnimating = true;
+            throwBtn.disabled = true;
+
+            showCoinAnimation();
+
+            setTimeout(() => {
+                const resultKey = getYaoResult();
+                results.push(resultKey);
+
+                renderYao(results.length - 1, resultKey);
+                status.textContent = `第 ${results.length} / 6 次摇卦`;
+
+                if (results.length === 6) {
+                    deductPoints();
+                    showFinalResult();
+                    throwBtn.textContent = '重新摇卦';
+                }
+
+                isAnimating = false;
+                throwBtn.disabled = false;
+            }, 700);
+        }
+
+        function showFinalResult() {
+            const changes = results.map((r, i) => {
+                if (yaoSymbols[r].changing) {
+                    return yaoNames[i];
+                }
+                return null;
+            }).filter(n => n);
+
+            if (changes.length > 0) {
+                changeList.textContent = `变爻：${changes.join('、')}（${changes.length}个）`;
+                resultInfo.querySelector('.title').textContent = '本卦已出，另有变卦';
+            } else {
+                changeList.textContent = '无变爻，静卦';
+                resultInfo.querySelector('.title').textContent = '摇卦完成';
+            }
+
+            saveHistory();
+
+            setTimeout(() => {
+                resultInfo.classList.add('visible');
+            }, 500);
+        }
+
+        function saveHistory() {
+            const currentUser = localStorage.getItem('currentUser') || 'default';
+            const symbols = results.map(r => yaoSymbols[r].symbol).join('');
+            const historyItem = {
+                symbols: symbols,
+                results: [...results],
+                date: new Date().toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+            };
+
+            let history = JSON.parse(localStorage.getItem('yaoHistory_' + currentUser) || '[]');
+            history.unshift(historyItem);
+            if (history.length > 3) {
+                history = history.slice(0, 3);
+            }
+            localStorage.setItem('yaoHistory_' + currentUser, JSON.stringify(history));
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const currentUser = localStorage.getItem('currentUser') || 'default';
+            const history = JSON.parse(localStorage.getItem('yaoHistory_' + currentUser) || '[]');
+            const historyList = document.getElementById('historyList');
+
+            if (history.length === 0) {
+                historyList.innerHTML = '<p class="history-empty">暂无记录</p>';
+                return;
+            }
+
+            historyList.innerHTML = history.map((item, index) => `
+                <div class="history-item" onclick="loadHistory(${index})">
+                    <span class="history-index">第${index + 1}次</span>
+                    <div class="history-symbols">
+                        ${item.symbols.split('').map(s => `<span>${s}</span>`).join('')}
+                    </div>
+                    <span class="history-date">${item.date}</span>
+                </div>
+            `).join('');
+        }
+
+        window.loadHistory = function(index) {
+            const currentUser = localStorage.getItem('currentUser') || 'default';
+            const history = JSON.parse(localStorage.getItem('yaoHistory_' + currentUser) || '[]');
+            if (history[index]) {
+                results = [...history[index].results];
+                yaoList.innerHTML = '';
+                results.forEach((r, i) => renderYao(i, r));
+                status.textContent = `查看历史记录 #${index + 1}`;
+                throwBtn.textContent = '重新摇卦';
+            }
+        };
+
+        function resetDivination() {
+            results = [];
+            yaoList.innerHTML = '<p class="placeholder">点击抛掷开始摇卦</p>';
+            status.textContent = '准备摇卦';
+            throwBtn.textContent = '抛 掷';
+            resultInfo.classList.remove('visible');
+        }
+
+        throwBtn.addEventListener('click', throwHandler);
+
+        const loginForm = document.getElementById('loginForm');
+        const loginPage = document.getElementById('loginPage');
+        const mainPage = document.getElementById('mainPage');
+        const errorMsg = document.getElementById('errorMsg');
+
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            const users = JSON.parse(localStorage.getItem('yaoUsers') || '{}');
+
+            if ((username === '777' && password === '123456a') || users[username] === password) {
+                loginPage.classList.add('hidden');
+                mainPage.classList.remove('hidden');
+                resetDivination();
+                renderHistory();
+                initPoints();
+                localStorage.setItem('currentUser', username);
+            } else {
+                errorMsg.classList.add('show');
+                setTimeout(() => {
+                    errorMsg.classList.remove('show');
+                }, 3000);
+            }
+        });
+
+        document.getElementById('goToRegister').addEventListener('click', function() {
+            loginPage.classList.add('hidden');
+            document.getElementById('registerPage').classList.remove('hidden');
+        });
+
+        document.getElementById('goToLogin').addEventListener('click', function() {
+            document.getElementById('registerPage').classList.add('hidden');
+            loginPage.classList.remove('hidden');
+        });
+
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const regUsername = document.getElementById('regUsername').value;
+            const regPassword = document.getElementById('regPassword').value;
+            const regPassword2 = document.getElementById('regPassword2').value;
+            const regErrorMsg = document.getElementById('regErrorMsg');
+
+            if (regUsername === '777') {
+                regErrorMsg.textContent = '该账户名不可用';
+                regErrorMsg.classList.add('show');
+                setTimeout(() => regErrorMsg.classList.remove('show'), 3000);
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('yaoUsers') || '{}');
+
+            if (users[regUsername]) {
+                regErrorMsg.textContent = '该账户名已存在';
+                regErrorMsg.classList.add('show');
+                setTimeout(() => regErrorMsg.classList.remove('show'), 3000);
+                return;
+            }
+
+            if (regPassword !== regPassword2) {
+                regErrorMsg.textContent = '两次密码输入不一致';
+                regErrorMsg.classList.add('show');
+                setTimeout(() => regErrorMsg.classList.remove('show'), 3000);
+                return;
+            }
+
+            users[regUsername] = regPassword;
+            localStorage.setItem('yaoUsers', JSON.stringify(users));
+
+            alert('注册成功！请登录');
+            document.getElementById('registerPage').classList.add('hidden');
+            loginPage.classList.remove('hidden');
+            document.getElementById('username').value = regUsername;
+        });
+
+        const logoutBtn = document.getElementById('logoutBtn');
+        logoutBtn.addEventListener('click', function() {
+            mainPage.classList.add('hidden');
+            loginPage.classList.remove('hidden');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            localStorage.removeItem('currentUser');
+        });
+
+        const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+        clearHistoryBtn.addEventListener('click', function() {
+            if (confirm('确定要清空所有历史记录吗？')) {
+                const currentUser = localStorage.getItem('currentUser') || 'default';
+                localStorage.removeItem('yaoHistory_' + currentUser);
+                renderHistory();
+            }
+        });
+
+        const redeemBtnTop = document.getElementById('redeemBtnTop');
+        const redeemCodeTop = document.getElementById('redeemCodeTop');
+
+        redeemBtnTop.addEventListener('click', function() {
+            const code = redeemCodeTop.value.trim();
+
+            if (code === '2734') {
+                points += 100;
+                localStorage.setItem('yaoPoints', points);
+                updatePointsDisplay();
+                alert('兑换成功！获得100积分');
+                redeemCodeTop.value = '';
+            } else if (code !== '') {
+                alert('兑换码错误，请重试');
+            }
+        });
+    </script>
+</body>
+</html>
